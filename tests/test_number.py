@@ -35,3 +35,38 @@ async def test_custom_fan_speed_float(
     )
     assert climate.fan_mode == expected_mode
     coordinator.apply.assert_awaited_once_with()
+
+
+@pytest.mark.parametrize("speed,expected", [
+    (AC.FanSpeed.AUTO, None),
+    (102, None),
+    (AC.FanSpeed.MAX, 100),
+    (100, 100),
+    (AC.FanSpeed.LOW, 40),
+    (30, 30),
+])
+def test_fan_speed_percentage_excludes_auto(speed, expected) -> None:
+    """Auto is a sentinel; manual 100 percent is a distinct valid speed."""
+    coordinator = MagicMock()
+    coordinator.device.fan_speed = speed
+    coordinator.device.FanSpeed = AC.FanSpeed
+    number = MideaFanSpeedNumber(coordinator)
+
+    assert number.native_value == expected
+
+
+async def test_manual_speed_can_be_selected_from_auto() -> None:
+    """An unknown number value in Auto must not prevent a manual write."""
+    device = MideaDeviceProxy(AC("0.0.0.0", 0, 0))
+    coordinator = MagicMock()
+    coordinator.device = device
+    coordinator.apply = AsyncMock()
+    number = MideaFanSpeedNumber(coordinator)
+    device.fan_speed = AC.FanSpeed.AUTO
+
+    assert number.native_value is None
+    await number.async_set_native_value(100.0)
+
+    assert number.native_value == 100
+    assert device.fan_speed != AC.FanSpeed.AUTO
+    coordinator.apply.assert_awaited_once_with()
