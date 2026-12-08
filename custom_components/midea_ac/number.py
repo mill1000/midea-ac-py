@@ -91,13 +91,19 @@ class MideaFanSpeedNumber(MideaCoordinatorEntity, NumberEntity):
         return self._step_size
 
     @property
-    def native_value(self) -> float:
+    def native_value(self) -> float | None:
+        """Return a manual speed, excluding protocol values such as Auto."""
 
         speed = self._device.fan_speed
 
         # Convert enum to integer
         if isinstance(speed, self._device.FanSpeed):
             speed = speed.value
+
+        # Auto is a protocol sentinel, not a percentage. Keep the number
+        # writable so a manual speed can still be selected from Auto.
+        if not self.native_min_value <= speed <= self.native_max_value:
+            return None
 
         return speed
 
