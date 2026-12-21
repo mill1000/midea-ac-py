@@ -24,6 +24,7 @@
           "id": "ИД",
           "host": "Адрес",
           "port": "Порт",
+          "device_type": "Device Type",
           "token": "Токън",
           "k1": "Ключ"
         },
@@ -74,16 +75,22 @@
       "init": {
         "description": "Advanced integration settings.",
         "data": {
+          "update_interval": "Update Interval",
           "prompt_tone": "Включи Beep сигнал",
           "temp_step": "Интервал на температурата",
           "fan_speed_step": "Fan Speed Step",
           "max_connection_lifetime": "Максимален живот на връзката",
-          "swing_angle_rtl": "Reverse Horizontal Swing Angle"
+          "swing_angle_rtl": "Reverse Horizontal Swing Angle",
+          "capability_overrides": "Capability Overrides",
+          "merge_capability_overrides": "Merge Overrides"
         },
         "data_description": {
+          "update_interval": "How often to poll the device for state updates (1-30 seconds)",
           "temp_step": "Размер на интервала за зададената температура",
           "fan_speed_step": "Step size for custom fan speeds",
-          "max_connection_lifetime": "Максимално време в секунди, за което ще се използва връзка (минимум 15 секунди)"
+          "max_connection_lifetime": "Максимално време в секунди, за което ще се използва връзка (минимум 15 секунди)",
+          "capability_overrides": "Device capability overrides in YAML format",
+          "merge_capability_overrides": "Merge overrides with existing device capabilities"
         },
         "sections": {
           "energy_sensor": {
@@ -111,9 +118,7 @@
           "workarounds": {
             "name": "Workarounds",
             "data": {
-              "use_fan_only_workaround": "Използвай само Вентилатор",
-              "show_all_presets": "Показване на всички предварително зададени настройки",
-              "additional_operation_modes": "Допълнителни режими на работа"
+              "use_fan_only_workaround": "Използвай само Вентилатор"
             },
             "data_description": {
               "additional_operation_modes": "Посочете допълнителни режими на работа"
@@ -121,6 +126,10 @@
           }
         }
       }
+    },
+    "error": {
+      "override_yaml_parse_error": "Failed to parse YAML.",
+      "override_yaml_format_error": "Overrides must be a dictionary."
     }
   },
   "selector": {
@@ -165,12 +174,20 @@
               "high": "Висок",
               "max": "Max",
               "auto": "Автоматично",
-              "custom": "По избор"
+              "custom": "По избор",
+              "l1": "Level 1",
+              "l2": "Level 2",
+              "l3": "Level 3",
+              "l4": "Level 4",
+              "l5": "Level 5",
+              "l6": "Level 6",
+              "l7": "Level 7"
             }
           },
           "preset_mode": {
             "state": {
-              "ieco": "iECO / ECOMaster"
+              "ieco": "iECO / ECOMaster",
+              "silent": "Silent"
             }
           },
           "swing_mode": {
@@ -190,11 +207,22 @@
       },
       "self_clean": {
         "name": "Self clean"
+      },
+      "defrost": {
+        "name": "Defrost"
+      },
+      "water_pump": {
+        "name": "Water pump"
       }
     },
     "button": {
       "self_clean": {
         "name": "Start self clean"
+      }
+    },
+    "fan": {
+      "fresh_air": {
+        "name": "Fresh air"
       }
     },
     "number": {
@@ -208,7 +236,17 @@
         "state": {
           "off": "Изключен",
           "aux_heat": "Heat & Aux",
-          "aux_only": "Aux only"
+          "aux_only": "Aux only",
+          "on": "On",
+          "auto": "Auto"
+        }
+      },
+      "breeze_away_direction": {
+        "name": "Breeze away direction",
+        "state": {
+          "off": "Off",
+          "up": "Up",
+          "down": "Down"
         }
       },
       "cascade": {
@@ -227,7 +265,9 @@
           "pos_2": "Вляво - в центъра",
           "pos_3": "В центъра",
           "pos_4": "Вдясно - в центъра",
-          "pos_5": "Вдясно"
+          "pos_5": "Вдясно",
+          "close": "Close",
+          "auto": "Auto"
         }
       },
       "horizontal_swing_angle_rtl": {
@@ -238,7 +278,17 @@
           "pos_2": "Вдясно - в центъра",
           "pos_3": "В центъра",
           "pos_4": "Вляво - в центъра",
-          "pos_5": "Вляво"
+          "pos_5": "Вляво",
+          "close": "Close",
+          "auto": "Auto"
+        }
+      },
+      "purifier": {
+        "name": "Purifier mode",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "auto": "Auto"
         }
       },
       "rate_select": {
@@ -262,13 +312,36 @@
           "pos_2": "Горе - в центъра",
           "pos_3": "В центъра",
           "pos_4": "Долу - в центъра",
-          "pos_5": "Долу"
+          "pos_5": "Долу",
+          "close": "Close",
+          "auto": "Auto"
         }
       }
     },
     "sensor": {
+      "compressor_current": {
+        "name": "Compressor current"
+      },
+      "compressor_frequency": {
+        "name": "Compressor frequency"
+      },
+      "compressor_voltage": {
+        "name": "Compressor voltage"
+      },
       "current_energy_usage": {
         "name": "Current energy"
+      },
+      "discharge_pipe_temperature": {
+        "name": "Discharge pipe temperature"
+      },
+      "horizontal_louvers_angle": {
+        "name": "Horizontal louvers angle"
+      },
+      "indoor_coil_temperature": {
+        "name": "Indoor coil temperature"
+      },
+      "indoor_fan_speed": {
+        "name": "Indoor fan speed"
       },
       "indoor_humidity": {
         "name": "Indoor humidity"
@@ -276,14 +349,32 @@
       "indoor_temperature": {
         "name": "Indoor temperature"
       },
+      "outdoor_coil_temperature": {
+        "name": "Outdoor coil temperature"
+      },
+      "outdoor_fan_speed": {
+        "name": "Outdoor fan speed"
+      },
       "outdoor_temperature": {
         "name": "Outdoor temperature"
+      },
+      "outdoor_unit_power": {
+        "name": "Outdoor unit power"
       },
       "real_time_power_usage": {
         "name": "Power"
       },
+      "target_compressor_frequency": {
+        "name": "Target compressor frequency"
+      },
+      "target_indoor_fan_speed": {
+        "name": "Target indoor fan speed"
+      },
       "total_energy_usage": {
         "name": "Total energy"
+      },
+      "vertical_louvers_angle": {
+        "name": "Vertical louvers angle"
       }
     },
     "switch": {
@@ -301,6 +392,9 @@
       },
       "flash": {
         "name": "Flash"
+      },
+      "out_silent": {
+        "name": "Outdoor silent mode"
       },
       "purifier": {
         "name": "Purifier"

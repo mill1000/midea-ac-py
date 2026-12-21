@@ -24,6 +24,7 @@
           "id": "ID",
           "host": "Hoszt",
           "port": "Port",
+          "device_type": "Device Type",
           "token": "Token",
           "k1": "Kulcs"
         },
@@ -74,16 +75,22 @@
       "init": {
         "description": "Advanced integration settings.",
         "data": {
+          "update_interval": "Update Interval",
           "prompt_tone": "Hangjelzés engedélyezése",
           "temp_step": "Hőmérséklet lépésköz",
           "fan_speed_step": "Ventilátor sebesség lépésköz",
           "max_connection_lifetime": "Maximális kapcsolat időtartama",
-          "swing_angle_rtl": "Reverse Horizontal Swing Angle"
+          "swing_angle_rtl": "Reverse Horizontal Swing Angle",
+          "capability_overrides": "Capability Overrides",
+          "merge_capability_overrides": "Merge Overrides"
         },
         "data_description": {
+          "update_interval": "How often to poll the device for state updates (1-30 seconds)",
           "temp_step": "A hőmérséklet beállítás lépésköze",
           "fan_speed_step": "A ventilátor sebesség egyéni lépésköze",
-          "max_connection_lifetime": "A kapcsolat maximális időtartama másodpercben (minimum 15 másodperc)"
+          "max_connection_lifetime": "A kapcsolat maximális időtartama másodpercben (minimum 15 másodperc)",
+          "capability_overrides": "Device capability overrides in YAML format",
+          "merge_capability_overrides": "Merge overrides with existing device capabilities"
         },
         "sections": {
           "energy_sensor": {
@@ -111,9 +118,7 @@
           "workarounds": {
             "name": "Workarounds",
             "data": {
-              "use_fan_only_workaround": "Csak ventilátor mód hiba megoldása",
-              "show_all_presets": "Minden előbeállítás megjelenítése",
-              "additional_operation_modes": "További üzemmódok"
+              "use_fan_only_workaround": "Csak ventilátor mód hiba megoldása"
             },
             "data_description": {
               "additional_operation_modes": "Adja meg a további üzemmódokat"
@@ -121,6 +126,10 @@
           }
         }
       }
+    },
+    "error": {
+      "override_yaml_parse_error": "Failed to parse YAML.",
+      "override_yaml_format_error": "Overrides must be a dictionary."
     }
   },
   "selector": {
@@ -165,12 +174,20 @@
               "high": "Magas",
               "max": "Maximum",
               "auto": "Auto",
-              "custom": "Egyéni"
+              "custom": "Egyéni",
+              "l1": "Level 1",
+              "l2": "Level 2",
+              "l3": "Level 3",
+              "l4": "Level 4",
+              "l5": "Level 5",
+              "l6": "Level 6",
+              "l7": "Level 7"
             }
           },
           "preset_mode": {
             "state": {
-              "ieco": "iECO / ECOMaster"
+              "ieco": "iECO / ECOMaster",
+              "silent": "Silent"
             }
           },
           "swing_mode": {
@@ -190,11 +207,22 @@
       },
       "self_clean": {
         "name": "Öntisztítás"
+      },
+      "defrost": {
+        "name": "Defrost"
+      },
+      "water_pump": {
+        "name": "Water pump"
       }
     },
     "button": {
       "self_clean": {
         "name": "Öntisztítás indítása"
+      }
+    },
+    "fan": {
+      "fresh_air": {
+        "name": "Fresh air"
       }
     },
     "number": {
@@ -208,7 +236,17 @@
         "state": {
           "off": "Ki",
           "aux_heat": "Heat & Aux",
-          "aux_only": "Aux only"
+          "aux_only": "Aux only",
+          "on": "On",
+          "auto": "Auto"
+        }
+      },
+      "breeze_away_direction": {
+        "name": "Breeze away direction",
+        "state": {
+          "off": "Off",
+          "up": "Up",
+          "down": "Down"
         }
       },
       "cascade": {
@@ -227,7 +265,9 @@
           "pos_2": "Bal-közép",
           "pos_3": "Közép",
           "pos_4": "Jobb-közép",
-          "pos_5": "Jobb"
+          "pos_5": "Jobb",
+          "close": "Close",
+          "auto": "Auto"
         }
       },
       "horizontal_swing_angle_rtl": {
@@ -238,7 +278,17 @@
           "pos_2": "Jobb-közép",
           "pos_3": "Közép",
           "pos_4": "Bal-közép",
-          "pos_5": "Bal"
+          "pos_5": "Bal",
+          "close": "Close",
+          "auto": "Auto"
+        }
+      },
+      "purifier": {
+        "name": "Purifier mode",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "auto": "Auto"
         }
       },
       "rate_select": {
@@ -262,13 +312,36 @@
           "pos_2": "Felső-közép",
           "pos_3": "Közép",
           "pos_4": "Alsó-közép",
-          "pos_5": "Alsó"
+          "pos_5": "Alsó",
+          "close": "Close",
+          "auto": "Auto"
         }
       }
     },
     "sensor": {
+      "compressor_current": {
+        "name": "Compressor current"
+      },
+      "compressor_frequency": {
+        "name": "Compressor frequency"
+      },
+      "compressor_voltage": {
+        "name": "Compressor voltage"
+      },
       "current_energy_usage": {
         "name": "Aktuális energiafogyasztás"
+      },
+      "discharge_pipe_temperature": {
+        "name": "Discharge pipe temperature"
+      },
+      "horizontal_louvers_angle": {
+        "name": "Horizontal louvers angle"
+      },
+      "indoor_coil_temperature": {
+        "name": "Indoor coil temperature"
+      },
+      "indoor_fan_speed": {
+        "name": "Indoor fan speed"
       },
       "indoor_humidity": {
         "name": "Beltéri páratartalom"
@@ -276,14 +349,32 @@
       "indoor_temperature": {
         "name": "Beltéri hőmérséklet"
       },
+      "outdoor_coil_temperature": {
+        "name": "Outdoor coil temperature"
+      },
+      "outdoor_fan_speed": {
+        "name": "Outdoor fan speed"
+      },
       "outdoor_temperature": {
         "name": "Kültéri hőmérséklet"
+      },
+      "outdoor_unit_power": {
+        "name": "Outdoor unit power"
       },
       "real_time_power_usage": {
         "name": "Teljesítmény"
       },
+      "target_compressor_frequency": {
+        "name": "Target compressor frequency"
+      },
+      "target_indoor_fan_speed": {
+        "name": "Target indoor fan speed"
+      },
       "total_energy_usage": {
         "name": "Összesített energiafogyasztás"
+      },
+      "vertical_louvers_angle": {
+        "name": "Vertical louvers angle"
       }
     },
     "switch": {
@@ -301,6 +392,9 @@
       },
       "flash": {
         "name": "Flash"
+      },
+      "out_silent": {
+        "name": "Outdoor silent mode"
       },
       "purifier": {
         "name": "Légtisztító"

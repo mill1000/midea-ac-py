@@ -241,6 +241,14 @@
           "auto": "Auto"
         }
       },
+      "breeze_away_direction": {
+        "name": "Breeze away direction",
+        "state": {
+          "off": "Off",
+          "up": "Up",
+          "down": "Down"
+        }
+      },
       "cascade": {
         "name": "Kaskadenmodus",
         "state": {

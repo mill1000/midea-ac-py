@@ -24,6 +24,7 @@
           "id": "ID",
           "host": "Amfitrión",
           "port": "Puerto",
+          "device_type": "Device Type",
           "token": "Token",
           "k1": "Clave"
         },
@@ -74,16 +75,22 @@
       "init": {
         "description": "Advanced integration settings.",
         "data": {
+          "update_interval": "Update Interval",
           "prompt_tone": "Activar pitido",
           "temp_step": "Tamaño del escalón de temperatura",
           "fan_speed_step": "Fan Speed Step",
           "max_connection_lifetime": "Tiempo de connexión máximo",
-          "swing_angle_rtl": "Reverse Horizontal Swing Angle"
+          "swing_angle_rtl": "Reverse Horizontal Swing Angle",
+          "capability_overrides": "Capability Overrides",
+          "merge_capability_overrides": "Merge Overrides"
         },
         "data_description": {
+          "update_interval": "How often to poll the device for state updates (1-30 seconds)",
           "temp_step": "Tamaño del escalón para la consigna de temperatura",
           "fan_speed_step": "Step size for custom fan speeds",
-          "max_connection_lifetime": "Tiempo máximo en segundos que se usará una connexión (mínimo 15 segundos)"
+          "max_connection_lifetime": "Tiempo máximo en segundos que se usará una connexión (mínimo 15 segundos)",
+          "capability_overrides": "Device capability overrides in YAML format",
+          "merge_capability_overrides": "Merge overrides with existing device capabilities"
         },
         "sections": {
           "energy_sensor": {
@@ -111,9 +118,7 @@
           "workarounds": {
             "name": "Workarounds",
             "data": {
-              "use_fan_only_workaround": "Usar la alternativa \"solo ventilador\"",
-              "show_all_presets": "Mostrar todos los preajustes",
-              "additional_operation_modes": "Metodos de operación adicional"
+              "use_fan_only_workaround": "Usar la alternativa \"solo ventilador\""
             },
             "data_description": {
               "additional_operation_modes": "Especificar metodos de operación adicionales"
@@ -121,6 +126,10 @@
           }
         }
       }
+    },
+    "error": {
+      "override_yaml_parse_error": "Failed to parse YAML.",
+      "override_yaml_format_error": "Overrides must be a dictionary."
     }
   },
   "selector": {
@@ -165,12 +174,20 @@
               "high": "Alto",
               "max": "Max",
               "auto": "Automático",
-              "custom": "Personalizado"
+              "custom": "Personalizado",
+              "l1": "Level 1",
+              "l2": "Level 2",
+              "l3": "Level 3",
+              "l4": "Level 4",
+              "l5": "Level 5",
+              "l6": "Level 6",
+              "l7": "Level 7"
             }
           },
           "preset_mode": {
             "state": {
-              "ieco": "iECO / ECOMaster"
+              "ieco": "iECO / ECOMaster",
+              "silent": "Silent"
             }
           },
           "swing_mode": {
@@ -190,11 +207,22 @@
       },
       "self_clean": {
         "name": "Self clean"
+      },
+      "defrost": {
+        "name": "Defrost"
+      },
+      "water_pump": {
+        "name": "Water pump"
       }
     },
     "button": {
       "self_clean": {
         "name": "Start self clean"
+      }
+    },
+    "fan": {
+      "fresh_air": {
+        "name": "Fresh air"
       }
     },
     "number": {
@@ -208,7 +236,17 @@
         "state": {
           "off": "Apagado",
           "aux_heat": "Heat & Aux",
-          "aux_only": "Aux only"
+          "aux_only": "Aux only",
+          "on": "On",
+          "auto": "Auto"
+        }
+      },
+      "breeze_away_direction": {
+        "name": "Breeze away direction",
+        "state": {
+          "off": "Off",
+          "up": "Up",
+          "down": "Down"
         }
       },
       "cascade": {
@@ -227,7 +265,9 @@
           "pos_2": "Centro-izquierda",
           "pos_3": "Centro",
           "pos_4": "Centro-derecha",
-          "pos_5": "Derecha"
+          "pos_5": "Derecha",
+          "close": "Close",
+          "auto": "Auto"
         }
       },
       "horizontal_swing_angle_rtl": {
@@ -238,7 +278,17 @@
           "pos_2": "Centro-derecha",
           "pos_3": "Centro",
           "pos_4": "Centro-izquierda",
-          "pos_5": "Izquierda"
+          "pos_5": "Izquierda",
+          "close": "Close",
+          "auto": "Auto"
+        }
+      },
+      "purifier": {
+        "name": "Purifier mode",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "auto": "Auto"
         }
       },
       "rate_select": {
@@ -262,13 +312,36 @@
           "pos_2": "Centro-superior",
           "pos_3": "Centro",
           "pos_4": "Centro-inferior",
-          "pos_5": "Inferior"
+          "pos_5": "Inferior",
+          "close": "Close",
+          "auto": "Auto"
         }
       }
     },
     "sensor": {
+      "compressor_current": {
+        "name": "Compressor current"
+      },
+      "compressor_frequency": {
+        "name": "Compressor frequency"
+      },
+      "compressor_voltage": {
+        "name": "Compressor voltage"
+      },
       "current_energy_usage": {
         "name": "Current energy"
+      },
+      "discharge_pipe_temperature": {
+        "name": "Discharge pipe temperature"
+      },
+      "horizontal_louvers_angle": {
+        "name": "Horizontal louvers angle"
+      },
+      "indoor_coil_temperature": {
+        "name": "Indoor coil temperature"
+      },
+      "indoor_fan_speed": {
+        "name": "Indoor fan speed"
       },
       "indoor_humidity": {
         "name": "Indoor humidity"
@@ -276,14 +349,32 @@
       "indoor_temperature": {
         "name": "Temperatura interior"
       },
+      "outdoor_coil_temperature": {
+        "name": "Outdoor coil temperature"
+      },
+      "outdoor_fan_speed": {
+        "name": "Outdoor fan speed"
+      },
       "outdoor_temperature": {
         "name": "Temperatura exterior"
+      },
+      "outdoor_unit_power": {
+        "name": "Outdoor unit power"
       },
       "real_time_power_usage": {
         "name": "Power"
       },
+      "target_compressor_frequency": {
+        "name": "Target compressor frequency"
+      },
+      "target_indoor_fan_speed": {
+        "name": "Target indoor fan speed"
+      },
       "total_energy_usage": {
         "name": "Total energy"
+      },
+      "vertical_louvers_angle": {
+        "name": "Vertical louvers angle"
       }
     },
     "switch": {
@@ -301,6 +392,9 @@
       },
       "flash": {
         "name": "Flash"
+      },
+      "out_silent": {
+        "name": "Outdoor silent mode"
       },
       "purifier": {
         "name": "Purificador"
