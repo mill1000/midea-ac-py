@@ -15,12 +15,17 @@ class MideaDeviceProxy(Generic[MideaDevice]):
         # Create attributes via super() to avoid calling the overridden __setattr__
         super().__setattr__("_device", device)
         super().__setattr__("_staged", {})
+        super().__setattr__("_pending", {})
 
     def __getattr__(self, name: str) -> Any:
         """Get a property from the device."""
         # Return staged value if present
         if name in self._staged:
             return self._staged[name]
+
+        # Keep optimistic reads until the current write succeeds.
+        if name in self._pending:
+            return self._pending[name]
 
         # Otherwise return current device value
         return getattr(self._device, name)
@@ -45,15 +50,17 @@ class MideaDeviceProxy(Generic[MideaDevice]):
 
     async def apply(self) -> None:
         """Apply changes to the device."""
-        # Apply staged changes to local device state
-        for name, value in self._staged.items():
+        # The coordinator serializes apply(), but setters can still run while
+        # awaiting the device. Leave those changes staged for the next write.
+        self._pending.update(self._staged)
+        self._staged.clear()
+        for name, value in self._pending.items():
             setattr(self._device, name, value)
 
-        # Apply state to device
+        # On failure the next apply retries pending values, with newer edits
+        # taking precedence.
         await self._device.apply()
-
-        # Clear staged changes
-        self._staged.clear()
+        self._pending.clear()
 
     def set_direct(self, name: str, value: Any) -> None:
         """Directly set a device attribute bypassing the staging."""
