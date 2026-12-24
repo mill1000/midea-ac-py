@@ -24,17 +24,17 @@
           "id": "ID",
           "host": "Хост",
           "port": "Порт",
-          "device_type": "Device Type",
+          "device_type": "Тип устройства",
           "token": "Токен",
           "k1": "Ключ"
         },
         "data_description": {
-          "token": "Токен для устройств V3 (hexadecimal)",
-          "k1": "Ключ для устройств V3 (hexadecimal)"
+          "token": "Токен для устройств V3 (в шестнадцатеричном формате)",
+          "k1": "Ключ для устройств V3 (в шестнадцатеричном формате)"
         }
       },
       "reconfigure": {
-        "description": "Reconfigure your device.",
+        "description": "Перенастройте ваше устройство.",
         "data": {
           "host": "Хост",
           "port": "Порт",
@@ -42,12 +42,12 @@
           "k1": "Ключ"
         },
         "data_description": {
-          "token": "Токен для устройств V3 (hexadecimal)",
-          "k1": "Ключ для устройств V3 (hexadecimal)"
+          "token": "Токен для устройств V3 (в шестнадцатеричном формате)",
+          "k1": "Ключ для устройств V3 (в шестнадцатеричном формате)"
         }
       },
       "show_token_key": {
-        "description": "Save this token and key for future use.\nAll input on this form is discarded.",
+        "description": "Сохраните этот токен и ключ на будущее.\nВсе данные, введённые в эту форму, будут удалены.",
         "data": {
           "id": "ID",
           "token": "Токен",
@@ -67,7 +67,7 @@
       "cannot_connect": "Не удалось установить соединение с этими настройками.",
       "device_not_found": "Устройство не найдено в сети.",
       "unsupported_device": "Устройство не поддерживается.",
-      "invalid_hex_format": "Invalid hexadecimal format."
+      "invalid_hex_format": "Значение не в шестнадцатеричном формате."
     }
   },
   "options": {
@@ -75,22 +75,22 @@
       "init": {
         "description": "Расширенные настройки интеграции.",
         "data": {
-          "update_interval": "Update Interval",
+          "update_interval": "Интервал обновления",
           "prompt_tone": "Включить звуковые сигналы",
           "temp_step": "Шаг температуры",
           "fan_speed_step": "Шаг изменения скорости вентилятора",
-          "max_connection_lifetime": "Время подключения",
-          "swing_angle_rtl": "Reverse Horizontal Swing Angle",
+          "max_connection_lifetime": "Максимальное время жизни соединения",
+          "swing_angle_rtl": "Отразить направление горизонтальных жалюзи",
           "capability_overrides": "Переопределение возможностей",
-          "merge_capability_overrides": "Объединение переопределения"
+          "merge_capability_overrides": "Объединять переопределения"
         },
         "data_description": {
-          "update_interval": "How often to poll the device for state updates (1-30 seconds)",
-          "temp_step": "Размер шага для установки значения температуры",
+          "update_interval": "Как часто опрашивать устройство для обновления состояния (1-30 секунд)",
+          "temp_step": "Шаг изменения температуры",
           "fan_speed_step": "Шаг изменения скорости вращения вентилятора",
           "max_connection_lifetime": "Максимальное время в секундах, в течение которого будет использоваться соединение (минимум 15 секунд)",
           "capability_overrides": "Переопределения возможностей устройств в формате YAML",
-          "merge_capability_overrides": "Объединение переопределения с существующими возможностями устройства"
+          "merge_capability_overrides": "Объединять переопределения с существующими возможностями устройства"
         },
         "sections": {
           "energy_sensor": {
@@ -128,8 +128,8 @@
       }
     },
     "error": {
-      "override_yaml_parse_error": "Failed to parse YAML.",
-      "override_yaml_format_error": "Overrides must be a dictionary."
+      "override_yaml_parse_error": "Не удалось разобрать YAML.",
+      "override_yaml_format_error": "Переопределения должны быть в формате словаря."
     }
   },
   "selector": {
@@ -142,22 +142,22 @@
   },
   "services": {
     "set_follow_me": {
-      "name": "Настройте «Следуй за мной»",
-      "description": "Настройте функцию «Следуй за мной».",
+      "name": "Переключить режим «Follow me»",
+      "description": "Переключает функцию «Follow me».",
       "fields": {
         "enabled": {
-          "name": "Включено",
-          "description": "Должна ли быть включена функция «Следуй за мной»."
+          "name": "Включить",
+          "description": "Должна ли быть включена функция «Follow me»."
         }
       }
     },
     "send_follow_me_temperature": {
-      "name": "Send follow me temperature",
-      "description": "Send an external follow me temperature.",
+      "name": "Отправить температуру для «Follow me»",
+      "description": "Отправить температуру для функции «Follow me».",
       "fields": {
         "temperature": {
-          "name": "Temperature",
-          "description": "Temperature to use for follow me function."
+          "name": "Температура",
+          "description": "Температура, используемая для функции «Follow me»."
         }
       }
     }
@@ -169,30 +169,30 @@
           "fan_mode": {
             "state": {
               "silent": "Тихий",
-              "low": "Минимальный",
+              "low": "Низкий",
               "medium": "Средний",
-              "high": "Максимальный",
-              "max": "Max",
+              "high": "Высокий",
+              "max": "Максимальный",
               "auto": "Авто",
               "custom": "Пользовательский",
-              "l1": "Level 1",
-              "l2": "Level 2",
-              "l3": "Level 3",
-              "l4": "Level 4",
-              "l5": "Level 5",
-              "l6": "Level 6",
-              "l7": "Level 7"
+              "l1": "Уровень 1",
+              "l2": "Уровень 2",
+              "l3": "Уровень 3",
+              "l4": "Уровень 4",
+              "l5": "Уровень 5",
+              "l6": "Уровень 6",
+              "l7": "Уровень 7"
             }
           },
           "preset_mode": {
             "state": {
               "ieco": "iECO / ECOMaster",
-              "silent": "Silent"
+              "silent": "Тихий"
             }
           },
           "swing_mode": {
             "state": {
-              "off": "Отключен",
+              "off": "Отключено",
               "vertical": "Вертикальный",
               "horizontal": "Горизонтальный",
               "both": "Оба"
@@ -203,26 +203,26 @@
     },
     "binary_sensor": {
       "filter_alert": {
-        "name": "Состояние фильтров"
+        "name": "Загрязнение фильтра"
       },
       "self_clean": {
-        "name": "Self clean"
+        "name": "Самоочистка"
       },
       "defrost": {
-        "name": "Defrost"
+        "name": "Разморозка"
       },
       "water_pump": {
-        "name": "Water pump"
+        "name": "Насос отвода конденсата"
       }
     },
     "button": {
       "self_clean": {
-        "name": "Start self clean"
+        "name": "Начать самоочистку"
       }
     },
     "fan": {
       "fresh_air": {
-        "name": "Fresh air"
+        "name": "Приток свежего воздуха"
       }
     },
     "number": {
@@ -232,33 +232,33 @@
     },
     "select": {
       "aux_mode": {
-        "name": "Auxiliary heat mode",
+        "name": "Дополнительный обогрев",
         "state": {
-          "off": "Отключен",
-          "aux_heat": "Heat & Aux",
-          "aux_only": "Aux only",
-          "on": "On",
-          "auto": "Auto"
+          "off": "Отключено",
+          "aux_heat": "Основной + дополнительный обогрев",
+          "aux_only": "Только дополнительный обогрев",
+          "on": "Включено",
+          "auto": "Авто"
         }
       },
       "breeze_away_direction": {
-        "name": "Breeze away direction",
+        "name": "Направление обдува в сторону",
         "state": {
-          "off": "Off",
-          "up": "Up",
-          "down": "Down"
+          "off": "Отключено",
+          "up": "Вверх",
+          "down": "Вниз"
         }
       },
       "cascade": {
-        "name": "Cascade mode",
+        "name": "Каскадный режим",
         "state": {
-          "off": "Отключен",
-          "up": "Up",
-          "down": "Down"
+          "off": "Отключено",
+          "up": "Вверх",
+          "down": "Вниз"
         }
       },
       "horizontal_swing_angle": {
-        "name": "Направление горизонтальных жалюзи",
+        "name": "Направление потока по горизонтали",
         "state": {
           "off": "Отключено",
           "pos_1": "Влево",
@@ -266,12 +266,12 @@
           "pos_3": "Прямо",
           "pos_4": "Правее центра",
           "pos_5": "Вправо",
-          "close": "Close",
-          "auto": "Auto"
+          "close": "Закрыто",
+          "auto": "Авто"
         }
       },
       "horizontal_swing_angle_rtl": {
-        "name": "Направление горизонтальных жалюзи",
+        "name": "Направление потока по горизонтали",
         "state": {
           "off": "Отключено",
           "pos_1": "Вправо",
@@ -279,69 +279,69 @@
           "pos_3": "Прямо",
           "pos_4": "Левее центра",
           "pos_5": "Влево",
-          "close": "Close",
-          "auto": "Auto"
+          "close": "Закрыто",
+          "auto": "Авто"
         }
       },
       "purifier": {
-        "name": "Purifier mode",
+        "name": "Режим очистки воздуха",
         "state": {
-          "off": "Off",
-          "on": "On",
-          "auto": "Auto"
+          "off": "Отключено",
+          "on": "Включено",
+          "auto": "Авто"
         }
       },
       "rate_select": {
-        "name": "Rate select",
+        "name": "Ограничение мощности",
         "state": {
           "off": "Отключено",
           "gear_75": "75%",
           "gear_50": "50%",
-          "level_5": "Level 5",
-          "level_4": "Level 4",
-          "level_3": "Level 3",
-          "level_2": "Level 2",
-          "level_1": "Level 1"
+          "level_5": "Уровень 5",
+          "level_4": "Уровень 4",
+          "level_3": "Уровень 3",
+          "level_2": "Уровень 2",
+          "level_1": "Уровень 1"
         }
       },
       "vertical_swing_angle": {
-        "name": "Направление вертикальных жалюзи",
+        "name": "Направление потока по вертикали",
         "state": {
           "off": "Отключено",
           "pos_1": "Вверх",
           "pos_2": "Выше центра",
-          "pos_3": "Фронтально",
+          "pos_3": "Прямо",
           "pos_4": "Ниже центра",
           "pos_5": "Вниз",
-          "close": "Close",
-          "auto": "Auto"
+          "close": "Закрыто",
+          "auto": "Авто"
         }
       }
     },
     "sensor": {
       "compressor_current": {
-        "name": "Compressor current"
+        "name": "Ток компрессора"
       },
       "compressor_frequency": {
-        "name": "Compressor frequency"
+        "name": "Частота компрессора"
       },
       "compressor_voltage": {
         "name": "Напряжение компрессора"
       },
       "current_energy_usage": {
-        "name": "Текущее потребление"
+        "name": "Текущее энергопотребление"
       },
       "discharge_pipe_temperature": {
-        "name": "Discharge pipe temperature"
+        "name": "Температура трубки нагнетания"
       },
       "horizontal_louvers_angle": {
-        "name": "Horizontal louvers angle"
+        "name": "Горизонтальный угол жалюзи"
       },
       "indoor_coil_temperature": {
         "name": "Температура внутреннего теплообменника"
       },
       "indoor_fan_speed": {
-        "name": "Скорость вентилятора в помещении"
+        "name": "Скорость вентилятора внутреннего блока"
       },
       "indoor_humidity": {
         "name": "Влажность в помещении"
@@ -350,42 +350,42 @@
         "name": "Температура внутреннего блока"
       },
       "outdoor_coil_temperature": {
-        "name": "Outdoor coil temperature"
+        "name": "Температура наружного теплообменника"
       },
       "outdoor_fan_speed": {
-        "name": "Outdoor fan speed"
+        "name": "Скорость вентилятора наружного блока"
       },
       "outdoor_temperature": {
         "name": "Температура наружного блока"
       },
       "outdoor_unit_power": {
-        "name": "Outdoor unit power"
+        "name": "Мощность наружного блока"
       },
       "real_time_power_usage": {
         "name": "Мощность"
       },
       "target_compressor_frequency": {
-        "name": "Target compressor frequency"
+        "name": "Целевая частота компрессора"
       },
       "target_indoor_fan_speed": {
-        "name": "Target indoor fan speed"
+        "name": "Целевая скорость вентилятора внутреннего блока"
       },
       "total_energy_usage": {
-        "name": "Общее потребление"
+        "name": "Общее энергопотребление"
       },
       "vertical_louvers_angle": {
-        "name": "Vertical louvers angle"
+        "name": "Вертикальный угол жалюзи"
       }
     },
     "switch": {
       "breeze_away": {
-        "name": "Breeze away"
+        "name": "Обдув в сторону"
       },
       "breeze_mild": {
-        "name": "Breeze mild"
+        "name": "Мягкий обдув"
       },
       "breezeless": {
-        "name": "Breezeless"
+        "name": "Без обдува"
       },
       "display": {
         "name": "Дисплей"
@@ -394,7 +394,7 @@
         "name": "Flash"
       },
       "out_silent": {
-        "name": "Outdoor silent mode"
+        "name": "Тихий режим наружного блока"
       },
       "purifier": {
         "name": "Очистка воздуха"
@@ -403,7 +403,7 @@
   },
   "exceptions": {
     "invalid_follow_me_temperature": {
-      "message": "Invalid follow me temperature {temperature} °C. Temperature must be within {min_temperature} to {max_temperature} °C."
+      "message": "Некорректная температура «Follow me» {temperature} °C. Температура должна быть от {min_temperature} до {max_temperature} °C."
     }
   }
 }
