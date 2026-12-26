@@ -42,11 +42,17 @@ class MideaDeviceUpdateCoordinator(DataUpdateCoordinator, Generic[MideaDevice]):
         self._group5_entities = 0
         self._group7_entities = 0
         self._group11_entities = 0
+        self._retry_pending = False
 
     async def _async_update_data(self) -> None:
         """Update the device data."""
         async with self._lock:
-            await self._proxy.refresh()
+            was_online = self._proxy.online
+            try:
+                await self._proxy.refresh()
+            finally:
+                # Tolerate one failed poll. The next one opens a new connection
+                self._retry_pending = was_online and not self._proxy.online
 
     async def apply(self) -> None:
         """Apply changes to the device and update HA state."""
@@ -61,6 +67,11 @@ class MideaDeviceUpdateCoordinator(DataUpdateCoordinator, Generic[MideaDevice]):
     def device(self) -> MideaDeviceProxy[MideaDevice]:
         """Return the device proxy."""
         return self._proxy
+
+    @property
+    def available(self) -> bool:
+        """Check device availability, allowing for one failed poll."""
+        return self._proxy.online or self._retry_pending
 
     def register_energy_sensor(self) -> None:
         """Record that an energy sensor is active."""
@@ -181,7 +192,7 @@ class MideaCoordinatorEntity(CoordinatorEntity[MideaDeviceUpdateCoordinator], Ge
     @property
     def available(self) -> bool:
         """Check device availability."""
-        return self._device.online
+        return self.coordinator.available
 
 
 class MideaGroup5Entity(MideaCoordinatorEntity):

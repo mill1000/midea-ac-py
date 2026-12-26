@@ -8,11 +8,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.core import HomeAssistant
 from msmart.device import AirConditioner as AC
-from msmart.lan import _LanProtocol
+from msmart.lan import ProtocolError, _LanProtocol
 
 from custom_components.midea_ac.binary_sensor import (MideaGroup2BinarySensor,
                                                       MideaGroup5BinarySensor)
-from custom_components.midea_ac.coordinator import MideaDeviceUpdateCoordinator
+from custom_components.midea_ac.coordinator import (
+    MideaCoordinatorEntity, MideaDeviceUpdateCoordinator)
 from custom_components.midea_ac.sensor import (MideaGroup1Sensor,
                                                MideaGroup2Sensor,
                                                MideaGroup5Sensor,
@@ -394,5 +395,93 @@ async def test_group11_entity_request_enable(
     await entities[0].async_will_remove_from_hass()
     assert coordinator._group11_entities == 0
     assert device.enable_group11_data_requests == False
+
+    await coordinator.async_shutdown()
+
+
+# V3 state response
+_STATE_RESPONSE = bytes.fromhex(
+    "aa23ac00000000000303c00145660000003c0010045c6b20000000000000000000020d79")
+
+
+async def _poll(coordinator: MideaDeviceUpdateCoordinator, *, fail: bool) -> None:
+    """Run one poll where the LAN layer either answers or raises."""
+    device = coordinator.device
+    if fail:
+        send = AsyncMock(side_effect=ProtocolError("Error packet received."))
+    else:
+        send = AsyncMock(return_value=[_STATE_RESPONSE])
+
+    with patch.object(device._lan, "send", send):
+        await coordinator.async_refresh()
+
+
+async def test_single_failed_poll_is_tolerated(
+    hass: HomeAssistant,
+) -> None:
+    """Test a device is only unavailable after the retry poll fails too."""
+
+    device = AC("0.0.0.0", 0, 0)
+    coordinator = MideaDeviceUpdateCoordinator(hass, device)
+    entity = MideaCoordinatorEntity(coordinator)
+
+    await _poll(coordinator, fail=False)
+    assert entity.available
+
+    # One failed poll keeps the entity available
+    await _poll(coordinator, fail=True)
+    assert not device.online
+    assert entity.available
+
+    # The retry succeeds
+    await _poll(coordinator, fail=False)
+    assert entity.available
+
+    # Two failed polls in a row mark the entity unavailable
+    await _poll(coordinator, fail=True)
+    assert entity.available
+    await _poll(coordinator, fail=True)
+    assert not entity.available
+
+    # It stays unavailable until the device answers again
+    await _poll(coordinator, fail=True)
+    assert not entity.available
+    await _poll(coordinator, fail=False)
+    assert entity.available
+
+    await coordinator.async_shutdown()
+
+
+async def test_device_never_online_is_unavailable(
+    hass: HomeAssistant,
+) -> None:
+    """Test a device that never answered gets no tolerance."""
+
+    device = AC("0.0.0.0", 0, 0)
+    coordinator = MideaDeviceUpdateCoordinator(hass, device)
+    entity = MideaCoordinatorEntity(coordinator)
+
+    await _poll(coordinator, fail=True)
+    assert not entity.available
+
+    await coordinator.async_shutdown()
+
+
+async def test_retry_poll_raising_is_unavailable(
+    hass: HomeAssistant,
+) -> None:
+    """Test an exception from the retry poll ends the tolerance."""
+
+    device = AC("0.0.0.0", 0, 0)
+    coordinator = MideaDeviceUpdateCoordinator(hass, device)
+    entity = MideaCoordinatorEntity(coordinator)
+
+    await _poll(coordinator, fail=False)
+    await _poll(coordinator, fail=True)
+    assert entity.available
+
+    with patch.object(device, "refresh", AsyncMock(side_effect=OSError)):
+        await coordinator.async_refresh()
+    assert not entity.available
 
     await coordinator.async_shutdown()
