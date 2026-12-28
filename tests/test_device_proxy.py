@@ -83,6 +83,37 @@ async def test_device_proxy_staging() -> None:
     assert proxy.target_temperature == device.target_temperature
 
 
+async def test_device_proxy_failed_apply() -> None:
+    """A failed write stays pending unless superseded by a newer edit."""
+    device = AC("0.0.0.0", 0, 0)
+    proxy = MideaDeviceProxy(device)
+    proxy.target_temperature = 24
+    proxy.fan_speed = AC.FanSpeed.LOW
+
+    async def failed_apply() -> None:
+        # A partial response updates the device while the write is in flight.
+        device.target_temperature = 20
+        device.fan_speed = AC.FanSpeed.AUTO
+        assert proxy.target_temperature == 24
+        proxy.target_temperature = 22
+        raise TimeoutError
+
+    with patch.object(device, "apply", failed_apply), pytest.raises(TimeoutError):
+        await proxy.apply()
+
+    assert proxy.target_temperature == 22
+    assert proxy.fan_speed == AC.FanSpeed.LOW
+    with patch.object(device, "apply"):
+        await proxy.apply()
+
+    assert device.target_temperature == 22
+    assert device.fan_speed == AC.FanSpeed.LOW
+
+    # A successful write must let subsequent device updates through.
+    device.target_temperature = 20
+    assert proxy.target_temperature == 20
+
+
 async def test_device_proxy_enum() -> None:
     """Test that enum classes are also proxied"""
 

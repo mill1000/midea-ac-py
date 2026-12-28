@@ -196,6 +196,39 @@ async def test_refresh_apply_race_condition_with_proxy(
     await coordinator.async_shutdown()
 
 
+async def test_changes_staged_during_apply(hass: HomeAssistant) -> None:
+    """A second writer can stage changes while the first holds the LAN lock."""
+    device = AC("0.0.0.0", 0, 0)
+    device.fan_speed = AC.FanSpeed.AUTO
+    coordinator = MideaDeviceUpdateCoordinator(hass, device)
+    started = asyncio.Event()
+    staged = asyncio.Event()
+    writes = []
+
+    async def apply() -> None:
+        writes.append((device.target_temperature, device.fan_speed))
+        if len(writes) == 1:
+            started.set()
+            await staged.wait()
+
+    async def second_write() -> None:
+        await started.wait()
+        coordinator.device.target_temperature = 22
+        coordinator.device.fan_speed = AC.FanSpeed.LOW
+        staged.set()
+        await coordinator.apply()
+
+    coordinator.device.target_temperature = 24
+    try:
+        with patch.object(device, "apply", apply), patch.object(device, "refresh"):
+            async with asyncio.timeout(5):
+                await asyncio.gather(coordinator.apply(), second_write())
+    finally:
+        await coordinator.async_shutdown()
+
+    assert writes == [(24, AC.FanSpeed.AUTO), (22, AC.FanSpeed.LOW)]
+
+
 async def test_group5_entity_request_enable(
     hass: HomeAssistant
 ) -> None:
