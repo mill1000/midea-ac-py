@@ -8,7 +8,9 @@ from msmart.device import AirConditioner as AC
 
 from custom_components.midea_ac.climate import MideaClimateACDevice
 from custom_components.midea_ac.device_proxy import MideaDeviceProxy
-from custom_components.midea_ac.number import MideaFanSpeedNumber
+from custom_components.midea_ac.number import (MideaFanSpeedNumber,
+                                               MideaPowerOffTimerNumber,
+                                               MideaPowerOnTimerNumber)
 
 
 @pytest.mark.parametrize("value", [1.0, 22.0, 23.0, 99.0, 100.0])
@@ -70,3 +72,33 @@ async def test_manual_speed_can_be_selected_from_auto() -> None:
     assert number.native_value == 100
     assert device.fan_speed != AC.FanSpeed.AUTO
     coordinator.apply.assert_awaited_once_with()
+
+
+@pytest.mark.parametrize("entity,attr", [
+    (MideaPowerOnTimerNumber, "on_timer"),
+    (MideaPowerOffTimerNumber, "off_timer"),
+])
+async def test_timer_set_value(entity, attr) -> None:
+    """Timers are sent to the device as whole minutes."""
+    coordinator = MagicMock()
+    coordinator.apply = AsyncMock()
+    number = entity(coordinator)
+
+    await number.async_set_native_value(45.0)
+
+    value = getattr(coordinator.device, attr)
+    assert value == 45
+    assert isinstance(value, int)
+    assert number.native_value == 45
+    coordinator.apply.assert_awaited_once_with()
+
+
+@pytest.mark.parametrize("power", [True, False])
+def test_timer_availability(power) -> None:
+    """The power-on timer must be usable while the unit is off."""
+    coordinator = MagicMock()
+    coordinator.device.online = True
+    coordinator.device.power_state = power
+
+    assert MideaPowerOnTimerNumber(coordinator).available
+    assert MideaPowerOffTimerNumber(coordinator).available == power
